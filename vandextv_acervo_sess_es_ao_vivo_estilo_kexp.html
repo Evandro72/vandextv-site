@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vandex.TV — Sessões ao Vivo & Acervo Musical Independente da Bahia</title>
+  <meta name="description" content="Vandex.TV: a primeira WebTV musical independente da Bahia, fundada em 2009 em Salvador por Evandro Botti (Vandex). Assista às 93 sessões ao vivo, Jazz em Plutão, Dicas em Plutão e especiais." />
+
+  <!-- Google Fonts: Montserrat (wordmark & display bold geométrico), Space Grotesk e Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            vandex: {
+              bg: '#111111',
+              surface: '#1A1A1A',
+              surfaceHover: '#222222',
+              border: '#2A2A2A',
+              red: '#E60000',
+              redHover: '#FF1A1A',
+              gray: '#A3A3A3',
+            }
+          },
+          fontFamily: {
+            display: ['Montserrat', 'sans-serif'],
+            editorial: ['Space Grotesk', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       ANIMAÇÃO AUDIO VU METER — 01 CICLO DE 06 BARRAS VERTICAIS VERMELHAS (#E60000)
+       ========================================================================== */
+    .vu-bar {
+      transform-box: fill-box;
+      transform-origin: bottom;
+      will-change: transform;
+    }
+
+    /* Curvas orgânicas e tempos levemente assíncronos simulando sinal de áudio real */
+    .vu-bar-1 { animation: vuPulse1 1.15s ease-in-out infinite alternate; }
+    .vu-bar-2 { animation: vuPulse2 0.88s ease-in-out infinite alternate; }
+    .vu-bar-3 { animation: vuPulse3 0.72s ease-in-out infinite alternate; }
+    .vu-bar-4 { animation: vuPulse4 0.79s ease-in-out infinite alternate; }
+    .vu-bar-5 { animation: vuPulse5 0.94s ease-in-out infinite alternate; }
+    .vu-bar-6 { animation: vuPulse6 1.22s ease-in-out infinite alternate; }
+
+    @keyframes vuPulse1 {
+      0%   { transform: scaleY(0.45); }
+      35%  { transform: scaleY(1.00); }
+      70%  { transform: scaleY(0.65); }
+      100% { transform: scaleY(1.25); }
+    }
+    @keyframes vuPulse2 {
+      0%   { transform: scaleY(0.55); }
+      40%  { transform: scaleY(1.08); }
+      75%  { transform: scaleY(0.72); }
+      100% { transform: scaleY(0.95); }
+    }
+    @keyframes vuPulse3 {
+      0%   { transform: scaleY(0.62); }
+      30%  { transform: scaleY(1.00); }
+      65%  { transform: scaleY(0.48); }
+      100% { transform: scaleY(0.92); }
+    }
+    @keyframes vuPulse4 {
+      0%   { transform: scaleY(0.78); }
+      45%  { transform: scaleY(0.45); }
+      80%  { transform: scaleY(1.00); }
+      100% { transform: scaleY(0.68); }
+    }
+    @keyframes vuPulse5 {
+      0%   { transform: scaleY(0.60); }
+      35%  { transform: scaleY(1.12); }
+      70%  { transform: scaleY(0.52); }
+      100% { transform: scaleY(0.98); }
+    }
+    @keyframes vuPulse6 {
+      0%   { transform: scaleY(0.50); }
+      40%  { transform: scaleY(1.20); }
+      75%  { transform: scaleY(0.60); }
+      100% { transform: scaleY(0.95); }
+    }
+
+    /* Estado pausado controlado pelo botão no cabeçalho */
+    body.vu-paused .vu-bar,
+    body.vu-paused .pulse-dot {
+      animation-play-state: paused !important;
+    }
+
+    /* Ponto pulsante "NO AR" */
+    .pulse-dot {
+      animation: pulseRed 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulseRed {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(1.3); }
+    }
+
+    /* Barra de rolagem escura editorial */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111111;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2A2A2A;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #E60000;
+    }
+  </style>
+</head>
+<body class="bg-vandex-bg text-white font-sans antialiased selection:bg-vandex-red selection:text-white">
+
+  <!-- ========================================================================
+       1. BARRA SUPERIOR FIXA ("NO AR • ACERVO VANDEX.TV")
+       ======================================================================== -->
+  <div class="sticky top-0 z-50 bg-black/95 backdrop-blur-md border-b border-vandex-border shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3">
+      <!-- Mini Logo SVG Proporcional (6 barras VU + Vandex.TV) + Ponto Pulsante + Sessão Atual -->
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="#palco" class="inline-flex items-center gap-2 shrink-0 bg-vandex-bg border border-vandex-border pl-1.5 pr-2.5 py-1 rounded hover:border-vandex-red transition" aria-label="Vandex.TV No Ar">
+          <svg viewBox="0 0 240 240" preserveAspectRatio="xMidYMid meet" class="w-9 h-9 shrink-0 aspect-square rounded-sm" aria-hidden="true">
+            <rect width="240" height="240" fill="#111111" />
+            <!-- 1 ciclo de 6 barras verticais vermelhas simétricas (baixa, média, alta, alta, média, baixa) -->
+            <rect class="vu-bar vu-bar-1" x="28"  y="108" width="24" height="44"  fill="#E60000" />
+            <rect class="vu-bar vu-bar-2" x="60"  y="76"  width="24" height="76"  fill="#E60000" />
+            <rect class="vu-bar vu-bar-3" x="92"  y="38"  width="24" height="114" fill="#E60000" />
+            <rect class="vu-bar vu-bar-4" x="124" y="38"  width="24" height="114" fill="#E60000" />
+            <rect class="vu-bar vu-bar-5" x="156" y="76"  width="24" height="76"  fill="#E60000" />
+            <rect class="vu-bar vu-bar-6" x="188" y="108" width="24" height="44"  fill="#E60000" />
+            <!-- Wordmark Vandex.TV sem fundo atrás de .TV -->
+            <text x="120" y="196" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-size="35" letter-spacing="-1">
+              <tspan fill="#FFFFFF">Vandex</tspan><tspan fill="#E60000">.TV</tspan>
+            </text>
+          </svg>
+          <span class="w-2 h-2 rounded-full bg-vandex-red pulse-dot shrink-0"></span>
+          <span class="font-display font-extrabold text-[10px] sm:text-[11px] uppercase tracking-wider text-white">
+            NO AR <span class="hidden sm:inline text-vandex-gray">• ACERVO VANDEX.TV</span>
+          </span>
+        </a>
+
+        <div class="min-w-0 flex items-center gap-2">
+          <p id="topBarNowPlaying" class="text-xs sm:text-sm text-white truncate font-semibold">
+            #1 — VandexTV com Mou Brasil
+          </p>
+          <span id="topBarViews" class="hidden lg:inline-block shrink-0 text-[11px] font-medium text-vandex-gray bg-vandex-surface px-2 py-0.5 rounded border border-vandex-border">
+            4.268 views
+          </span>
+        </div>
+      </div>
+
+      <!-- Botões rápidos da barra fixa -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="topBarToggleVuBtn"
+          type="button"
+          title="Pausar ou retomar animação do VU Meter"
+          class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-vandex-gray hover:text-white bg-vandex-surface hover:bg-vandex-surfaceHover border border-vandex-border px-2.5 py-1.5 rounded transition cursor-pointer"
+        >
+          <span class="vu-toggle-icon">❚❚</span>
+          <span class="vu-toggle-label">VU</span>
+        </button>
+        <button id="topBarGoPlayerBtn" type="button" class="bg-vandex-red hover:bg-vandex-redHover text-white font-display uppercase text-[11px] sm:text-xs font-extrabold px-3 py-1.5 rounded transition cursor-pointer">
+          Ir ao Player
+        </button>
+        <button id="topBarRandomBtn" type="button" class="hidden sm:inline-flex bg-vandex-surface hover:bg-vandex-surfaceHover text-white border border-vandex-border font-display uppercase text-xs font-bold px-3 py-1.5 rounded transition cursor-pointer">
+          Aleatória
+        </button>
+        <a href="https://www.youtube.com/@vandex4533" target="_blank" rel="noopener noreferrer" class="hidden md:inline-flex items-center gap-1 text-xs font-semibold text-vandex-gray hover:text-vandex-red transition px-2 py-1">
+          <span>YouTube</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       2. CABEÇALHO EDITORIAL COM NOVA LOGO ANIMADA VANDEX.TV (COMPACTA 56px–64px)
+       ======================================================================== -->
+  <header class="bg-vandex-bg border-b border-vandex-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <!-- Logo SVG Proporcional + Subtítulo -->
+      <div class="flex items-center gap-4">
+        <a href="#palco" class="inline-flex items-center gap-3 group shrink-0" aria-label="Vandex.TV Início">
+          <svg viewBox="0 0 240 240" preserveAspectRatio="xMidYMid meet" class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 aspect-square rounded border border-vandex-border group-hover:border-vandex-red transition" role="img" aria-label="Logo animada Vandex.TV">
+            <rect width="240" height="240" fill="#111111" />
+            <rect class="vu-bar vu-bar-1" x="28"  y="108" width="24" height="44"  fill="#E60000" />
+            <rect class="vu-bar vu-bar-2" x="60"  y="76"  width="24" height="76"  fill="#E60000" />
+            <rect class="vu-bar vu-bar-3" x="92"  y="38"  width="24" height="114" fill="#E60000" />
+            <rect class="vu-bar vu-bar-4" x="124" y="38"  width="24" height="114" fill="#E60000" />
+            <rect class="vu-bar vu-bar-5" x="156" y="76"  width="24" height="76"  fill="#E60000" />
+            <rect class="vu-bar vu-bar-6" x="188" y="108" width="24" height="44"  fill="#E60000" />
+            <text x="120" y="196" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-size="35" letter-spacing="-1">
+              <tspan fill="#FFFFFF">Vandex</tspan><tspan fill="#E60000">.TV</tspan>
+            </text>
+          </svg>
+        </a>
+        <div class="pl-4 border-l border-vandex-border">
+          <span class="block text-[10px] font-bold uppercase tracking-[0.22em] text-vandex-red">WebTV Independente</span>
+          <span class="block text-xs text-vandex-gray font-medium">Salvador • Bahia • Desde 2009</span>
+        </div>
+      </div>
+
+      <!-- Navegação Desktop + Botão Pausar/Retomar VU Meter -->
+      <div class="hidden md:flex items-center gap-6">
+        <nav class="flex items-center gap-6 font-editorial uppercase text-xs tracking-widest font-bold text-neutral-200">
+          <a href="#palco" class="hover:text-vandex-red transition py-1">Live on Vandex.TV</a>
+          <a href="#programas" class="hover:text-vandex-red transition py-1">Programas</a>
+          <a href="#acervo" class="hover:text-vandex-red transition py-1">Acervo (93)</a>
+          <a href="#sobre" class="hover:text-vandex-red transition py-1">Sobre</a>
+        </nav>
+
+        <!-- Botão sutil para pausar/retomar a animação do VU Meter -->
+        <button
+          id="toggleVuBtn"
+          type="button"
+          title="Pausar ou retomar animação do VU meter"
+          class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-vandex-gray hover:text-white bg-vandex-surface hover:bg-vandex-surfaceHover border border-vandex-border px-2.5 py-1.5 rounded transition cursor-pointer"
+        >
+          <span id="toggleVuIcon" class="vu-toggle-icon">❚❚</span>
+          <span id="toggleVuLabel" class="vu-toggle-label">VU Ativo</span>
+        </button>
+      </div>
+
+      <!-- Controles Mobile -->
+      <div class="flex md:hidden items-center gap-2">
+        <button
+          id="toggleVuBtnMobile"
+          type="button"
+          class="text-[11px] font-semibold uppercase text-vandex-gray bg-vandex-surface border border-vandex-border px-2.5 py-2 rounded"
+        >
+          VU
+        </button>
+        <button id="mobileMenuBtn" type="button" aria-label="Abrir menu" class="p-2 rounded bg-vandex-surface border border-vandex-border text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Mobile -->
+    <div id="mobileMenu" class="hidden md:hidden bg-vandex-surface border-t border-vandex-border px-4 py-4 space-y-2 font-editorial uppercase tracking-wider text-sm">
+      <a href="#palco" class="block py-2 border-b border-vandex-border hover:text-vandex-red">Live on Vandex.TV</a>
+      <a href="#programas" class="block py-2 border-b border-vandex-border hover:text-vandex-red">Programas</a>
+      <a href="#acervo" class="block py-2 border-b border-vandex-border hover:text-vandex-red">Acervo (93)</a>
+      <a href="#sobre" class="block py-2 hover:text-vandex-red">Sobre a Vandex.TV</a>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       3. HERO / PALCO PRINCIPAL INTERATIVO ("LIVE ON VANDEX.TV")
+       ======================================================================== -->
+  <section id="palco" class="bg-vandex-bg border-b-2 border-vandex-red">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+
+      <!-- Faixa de Destaque da Nova Logo Animada (Compacta e Proporcional 130px–144px) -->
+      <div class="flex flex-col sm:flex-row items-center sm:items-center justify-between gap-6 pb-8 mb-8 border-b border-vandex-border">
+        <!-- NOVA LOGO SVG PROPORCIONAL EM DESTAQUE (NUNCA DEFORMA) -->
+        <div class="shrink-0 select-none">
+          <svg viewBox="0 0 240 240" preserveAspectRatio="xMidYMid meet" class="w-32 h-32 sm:w-36 sm:h-36 shrink-0 aspect-square rounded-lg border border-vandex-border shadow-xl" role="img" aria-label="Logo animada Vandex.TV com Audio VU Meter de 6 barras vermelhas">
+            <rect width="240" height="240" fill="#111111" />
+            <!-- 1 ciclo de 6 barras verticais em vermelho vibrante (#E60000) com pico simétrico -->
+            <rect class="vu-bar vu-bar-1" x="28"  y="108" width="24" height="44"  fill="#E60000" />
+            <rect class="vu-bar vu-bar-2" x="60"  y="76"  width="24" height="76"  fill="#E60000" />
+            <rect class="vu-bar vu-bar-3" x="92"  y="38"  width="24" height="114" fill="#E60000" />
+            <rect class="vu-bar vu-bar-4" x="124" y="38"  width="24" height="114" fill="#E60000" />
+            <rect class="vu-bar vu-bar-5" x="156" y="76"  width="24" height="76"  fill="#E60000" />
+            <rect class="vu-bar vu-bar-6" x="188" y="108" width="24" height="44"  fill="#E60000" />
+            <!-- Texto Vandex.TV sem caixa branca atrás de .TV -->
+            <text x="120" y="196" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-size="35" letter-spacing="-1">
+              <tspan fill="#FFFFFF">Vandex</tspan><tspan fill="#E60000">.TV</tspan>
+            </text>
+          </svg>
+        </div>
+
+        <!-- Chamada Editorial estilo KEXP -->
+        <div class="max-w-xl text-center sm:text-right">
+          <span class="inline-block bg-vandex-red text-white font-display uppercase text-[11px] font-extrabold tracking-widest px-2.5 py-1 rounded mb-2">
+            Live on Vandex.TV
+          </span>
+          <p class="font-editorial text-lg sm:text-xl font-bold text-white leading-snug">
+            A primeira WebTV musical independente da Bahia — 93 sessões ao vivo, entrevistas e registros históricos direto do estúdio em Salvador.
+          </p>
+        </div>
+      </div>
+
+      <!-- Grade do Palco: Player 16:9 (8 cols) + Painel "Now Playing" (4 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+        <!-- Player Interativo YouTube -->
+        <div class="lg:col-span-8">
+          <div class="relative w-full aspect-video bg-black rounded-lg overflow-hidden border border-vandex-border shadow-2xl">
+            <iframe
+              id="mainPlayerIframe"
+              class="absolute inset-0 w-full h-full"
+              src="https://www.youtube.com/embed/5dpSU7FVA3I?rel=0"
+              title="Vandex.TV Player Principal"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen>
+            </iframe>
+          </div>
+        </div>
+
+        <!-- Painel "Now Playing" estilo KEXP -->
+        <div class="lg:col-span-4 bg-vandex-surface border border-vandex-border rounded-lg p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="inline-flex items-center gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-vandex-gray">Ranking</span>
+                <span id="heroRankBadge" class="font-display text-2xl font-black text-vandex-red">#1</span>
+              </span>
+              <span id="heroCategoryBadge" class="text-[11px] font-bold uppercase tracking-wider bg-vandex-bg text-white px-2.5 py-1 rounded border border-vandex-border">
+                Sessões Completas
+              </span>
+            </div>
+
+            <h1 id="heroTitle" class="font-editorial text-2xl sm:text-2xl font-bold leading-tight text-white mb-4">
+              VandexTV com Mou Brasil
+            </h1>
+
+            <div class="grid grid-cols-2 gap-3 py-4 border-y border-vandex-border">
+              <div>
+                <span class="block text-[10px] font-bold uppercase tracking-widest text-vandex-gray">Visualizações</span>
+                <span id="heroViews" class="font-display text-xl font-extrabold text-white">4.268</span>
+              </div>
+              <div>
+                <span class="block text-[10px] font-bold uppercase tracking-widest text-vandex-gray">Duração</span>
+                <span id="heroDuration" class="font-display text-xl font-extrabold text-white">1:13:45</span>
+              </div>
+            </div>
+
+            <p class="mt-4 text-xs sm:text-sm text-vandex-gray leading-relaxed">
+              Sessão captada ao vivo nos estúdios da Vandex.TV em Salvador. Clique em qualquer um dos 93 vídeos do acervo abaixo para assistir aqui no palco.
+            </p>
+          </div>
+
+          <!-- Controles do Palco -->
+          <div class="mt-6 space-y-2.5">
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="prevSessionBtn" type="button" class="bg-vandex-bg hover:bg-vandex-surfaceHover text-white border border-vandex-border font-display uppercase font-bold text-xs py-2.5 px-3 rounded transition flex items-center justify-center gap-1 cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                <span>Anterior</span>
+              </button>
+              <button id="nextSessionBtn" type="button" class="bg-vandex-red hover:bg-vandex-redHover text-white font-display uppercase font-extrabold text-xs py-2.5 px-3 rounded transition flex items-center justify-center gap-1 cursor-pointer">
+                <span>Próxima</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="randomSessionBtn" type="button" class="bg-vandex-bg hover:bg-vandex-surfaceHover text-white border border-vandex-border font-display uppercase font-bold text-xs py-2.5 px-3 rounded transition cursor-pointer">
+                Sessão Aleatória
+              </button>
+              <a id="heroYoutubeLink" href="https://www.youtube.com/watch?v=5dpSU7FVA3I" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 bg-vandex-bg hover:bg-vandex-surfaceHover text-vandex-gray hover:text-white border border-vandex-border font-display uppercase text-xs font-bold py-2.5 px-3 rounded transition">
+                <span>YouTube</span>
+                <svg class="w-3.5 h-3.5 text-vandex-red" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       4. FAIXA DE PROGRAMAS & CURADORIA (FILTROS CLICÁVEIS)
+       ======================================================================== -->
+  <section id="programas" class="bg-vandex-surface border-b border-vandex-border py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-end justify-between gap-2 mb-5">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-[0.22em] text-vandex-red">Curadoria & Programas</span>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold uppercase text-white">Explorar por Programa</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-vandex-gray">Filtre o acervo completo pelos quadros e formatos da Vandex.TV</p>
+      </div>
+
+      <!-- Cards clicáveis preenchidos via JS -->
+      <div id="programFilters" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       5. ACERVO COMPLETO — TODOS OS 93 VÍDEOS DA VANDEX.TV
+       ======================================================================== -->
+  <section id="acervo" class="bg-vandex-bg py-10 sm:py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Cabeçalho, Busca, Ordenação e Alternância Grade/Lista -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-vandex-border mb-6">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-[0.22em] text-vandex-red">Catálogo Oficial Extraído</span>
+          <h2 class="font-editorial text-3xl sm:text-4xl font-bold uppercase text-white">
+            Acervo Completo <span id="resultsCountBadge" class="text-vandex-red">(93)</span>
+          </h2>
+        </div>
+
+        <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+          <!-- Busca em tempo real -->
+          <div class="relative flex-1 sm:w-64">
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Buscar banda, artista ou programa..."
+              class="w-full pl-9 pr-3 py-2 text-sm text-white placeholder-vandex-gray bg-vandex-surface border border-vandex-border rounded focus:outline-none focus:border-vandex-red transition"
+            />
+            <svg class="w-4 h-4 text-vandex-gray absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+            </svg>
+          </div>
+
+          <!-- Ordenação -->
+          <select id="sortSelect" aria-label="Ordenar vídeos" class="py-2 px-3 text-sm font-medium text-white bg-vandex-surface border border-vandex-border rounded focus:outline-none focus:border-vandex-red cursor-pointer">
+            <option value="views-desc">Mais vistos (Top 93)</option>
+            <option value="views-asc">Menos vistos</option>
+            <option value="alpha-asc">Ordem alfabética (A–Z)</option>
+            <option value="duration-desc">Maior duração</option>
+          </select>
+
+          <!-- Alternador Grade / Lista -->
+          <div class="inline-flex rounded border border-vandex-border overflow-hidden bg-vandex-surface p-0.5">
+            <button id="viewGridBtn" type="button" class="flex-1 sm:flex-none px-3 py-1.5 text-xs font-display uppercase font-bold tracking-wider rounded bg-vandex-red text-white transition cursor-pointer flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+              Grade
+            </button>
+            <button id="viewListBtn" type="button" class="flex-1 sm:flex-none px-3 py-1.5 text-xs font-display uppercase font-bold tracking-wider rounded text-vandex-gray hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg>
+              Lista
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Container Dinâmico dos 93 Vídeos -->
+      <div id="videosContainer"></div>
+
+      <!-- Estado Vazio -->
+      <div id="emptyState" class="hidden text-center py-16 bg-vandex-surface rounded-lg border border-vandex-border">
+        <p class="font-editorial text-xl uppercase text-white mb-2">Nenhuma sessão encontrada</p>
+        <p class="text-sm text-vandex-gray mb-5">Tente buscar por outro artista ou limpe os filtros ativos.</p>
+        <button id="resetFiltersBtn" type="button" class="bg-vandex-red hover:bg-vandex-redHover text-white font-display uppercase font-bold text-xs px-5 py-2.5 rounded cursor-pointer">
+          Mostrar todos os 93 vídeos
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       6. SEÇÃO EDITORIAL "SOBRE A VANDEX.TV"
+       ======================================================================== -->
+  <section id="sobre" class="bg-vandex-surface border-t border-vandex-border py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5">
+          <span class="text-[11px] font-bold uppercase tracking-[0.22em] text-vandex-red">História & Missão</span>
+          <h2 class="font-editorial text-3xl sm:text-4xl font-bold uppercase text-white mt-1 mb-4">
+            Sobre a Vandex.TV
+          </h2>
+          <div class="w-16 h-1.5 bg-vandex-red mb-6"></div>
+          <p class="text-sm sm:text-base text-neutral-200 leading-relaxed font-medium">
+            A primeira WebTV musical independente da Bahia — pioneira na transmissão ao vivo em estúdio e na preservação audiovisual da música autoral soteropolitana.
+          </p>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4 text-sm sm:text-base text-vandex-gray leading-relaxed">
+          <p>
+            Fundada em <strong class="text-white">2009 em Salvador</strong> pelo músico e produtor <strong class="text-white">Evandro Botti de Cerqueira (Vandex)</strong>, a Vandex.TV abriu espaço para bandas e artistas independentes apresentarem seus trabalhos ao vivo com captação profissional de áudio e vídeo, muito antes da popularização das transmissões em redes sociais.
+          </p>
+          <p>
+            Ao longo de sua história, o estúdio recebeu dezenas de nomes essenciais do rock, jazz, blues, metal, reggae, rap e música instrumental baiana, criando quadros marcantes como <strong class="text-white">Jazz em Plutão</strong>, <strong class="text-white">Dicas em Plutão</strong>, o especial <strong class="text-white">Berlim Puro</strong>, o <strong class="text-white">Bahia Blues</strong> e sessões ligadas ao <em class="text-neutral-200">PunkBossa Project</em>.
+          </p>
+          <p>
+            Reconhecida pela relevância cultural na cena independente, a Vandex.TV contou com apoio do <strong class="text-white">Fundo de Cultura do Estado da Bahia</strong> e consolidou um acervo histórico que segue disponível para descoberta e audição.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       7. RODAPÉ ESTILO KEXP COM ESTATÍSTICAS DINÂMICAS
+       ======================================================================== -->
+  <footer class="bg-black text-white border-t-2 border-vandex-red">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-vandex-border">
+        <!-- Marca e Links Oficiais -->
+        <div class="md:col-span-5">
+          <div class="font-display font-black text-3xl tracking-tight mb-2">
+            <span class="text-white">Vandex</span><span class="text-vandex-red">.TV</span>
+          </div>
+          <p class="text-sm text-vandex-gray max-w-md leading-relaxed mb-5">
+            WebTV musical independente fundada em Salvador, Bahia, em 2009. Sessões ao vivo, curadoria humana e memória audiovisual da música independente.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <a href="https://vandex.tv" target="_blank" rel="noopener noreferrer" class="bg-vandex-red hover:bg-vandex-redHover text-white font-display uppercase text-xs font-extrabold px-3.5 py-2 rounded transition">
+              vandex.tv
+            </a>
+            <a href="https://www.youtube.com/@vandex4533" target="_blank" rel="noopener noreferrer" class="bg-vandex-surface hover:bg-vandex-surfaceHover text-white border border-vandex-border font-display uppercase text-xs font-bold px-3.5 py-2 rounded transition">
+              YouTube @vandex4533
+            </a>
+            <a href="https://www.youtube.com/@vandextv" target="_blank" rel="noopener noreferrer" class="bg-vandex-surface hover:bg-vandex-surfaceHover text-white border border-vandex-border font-display uppercase text-xs font-bold px-3.5 py-2 rounded transition">
+              YouTube @vandextv
+            </a>
+          </div>
+        </div>
+
+        <!-- Estatísticas Dinâmicas do Acervo -->
+        <div class="md:col-span-5">
+          <h3 class="font-display uppercase text-xs tracking-widest text-vandex-red font-extrabold mb-3">
+            Estatísticas do Acervo
+          </h3>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-vandex-surface border border-vandex-border rounded p-3">
+              <span class="block text-[10px] uppercase tracking-wider text-vandex-gray">Sessões</span>
+              <span id="statTotalVideos" class="font-display text-2xl font-black text-white">93</span>
+            </div>
+            <div class="bg-vandex-surface border border-vandex-border rounded p-3">
+              <span class="block text-[10px] uppercase tracking-wider text-vandex-gray">Views</span>
+              <span id="statTotalViews" class="font-display text-2xl font-black text-vandex-red">0</span>
+            </div>
+            <div class="bg-vandex-surface border border-vandex-border rounded p-3">
+              <span class="block text-[10px] uppercase tracking-wider text-vandex-gray">Horas</span>
+              <span id="statTotalHours" class="font-display text-2xl font-black text-white">0h</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navegação -->
+        <div class="md:col-span-2">
+          <h3 class="font-display uppercase text-xs tracking-widest text-vandex-red font-extrabold mb-3">
+            Seções
+          </h3>
+          <ul class="space-y-2 text-sm text-vandex-gray">
+            <li><a href="#palco" class="hover:text-white transition">Palco Principal</a></li>
+            <li><a href="#programas" class="hover:text-white transition">Programas</a></li>
+            <li><a href="#acervo" class="hover:text-white transition">Acervo (93)</a></li>
+            <li><a href="#sobre" class="hover:text-white transition">Sobre</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-vandex-gray">
+        <p>© Vandex.TV • Salvador, Bahia. Todos os direitos reservados aos respectivos artistas e produtores.</p>
+        <p>Design editorial de alto contraste inspirado na KEXP.org.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       JAVASCRIPT: TODOS OS 93 VÍDEOS EXATOS + PLAYER, FILTROS, BUSCA E VU TOGGLE
+       ======================================================================== -->
+  <script>
+    // Catálogo completo e exato dos 93 vídeos da VandexTV
+    const VIDEOS = [
+      { rank: 1, id: "5dpSU7FVA3I", title: "VandexTV com Mou Brasil", views: 4268, duration: "1:13:45" },
+      { rank: 2, id: "VFbflMgR4UQ", title: "VandexTv com Mou Brasil - Jazz em Plutão 2015", views: 3103, duration: "58:47" },
+      { rank: 3, id: "KOO5VLdRtmI", title: "VandexTv com Familia Ugangue", views: 2115, duration: "47:50" },
+      { rank: 4, id: "XyP0lxw2slw", title: "VandexTv com Ivan Motoserra", views: 2094, duration: "1:09:48" },
+      { rank: 5, id: "oirbfwh2gzo", title: "VandexTv com Retrofoguetes", views: 1639, duration: "1:08:19" },
+      { rank: 6, id: "WZ61BQDVI2g", title: "VandexTv com Limbo", views: 1424, duration: "1:06:25" },
+      { rank: 7, id: "SnmZGmpp5ik", title: "VandexTV com Stina Sia - Jazz em Plutao!", views: 1407, duration: "1:03:05" },
+      { rank: 8, id: "5rn-F9MQuBA", title: "VandexTv com Grupo Garagem", views: 1391, duration: "1:10:08" },
+      { rank: 9, id: "eAYNxMcHoTU", title: "VandexTv com Soul Negro", views: 1264, duration: "54:15" },
+      { rank: 10, id: "Oq-Ecxt5-5g", title: "VandexTv com Veuliah", views: 1080, duration: "1:13:03" },
+      { rank: 11, id: "fKZtGWiSiiM", title: "“Is This Love“ Bob Marley - Stina Sia - VandexTV", views: 1002, duration: "4:45" },
+      { rank: 12, id: "pIV_Yf2bM1k", title: "VandexTv com Aphorism", views: 965, duration: "1:02:33" },
+      { rank: 13, id: "skTMMScdlWI", title: "VandexTV com Van der Vous", views: 955, duration: "1:03:53" },
+      { rank: 14, id: "POg3W9rf478", title: "VandexTv com Rivermann", views: 950, duration: "54:28" },
+      { rank: 15, id: "9_2Kcs4WLzM", title: "VandexTv com Pastel de Miolos 2014", views: 950, duration: "58:51" },
+      { rank: 16, id: "rSyrtggXjHk", title: "VandexTV com Batrákia", views: 947, duration: "1:03:29" },
+      { rank: 17, id: "N7hhZTNr750", title: "VandexTv com Dom Lula Nascimento - Jazz em Plutão!", views: 942, duration: "1:03:37" },
+      { rank: 18, id: "z9wZ4L_AxPI", title: "VandexTv com Declinium", views: 902, duration: "1:04:09" },
+      { rank: 19, id: "jotqORui0xk", title: "VandexTV com Álvaro Assmar Trio - BERLIM PURO 2017", views: 832, duration: "55:39" },
+      { rank: 20, id: "6iW5K-wBNpY", title: "VandexTV com Trigger", views: 817, duration: "1:05:15" },
+      { rank: 21, id: "2v6wuyffBmU", title: "VandexTV com Wellington das Mercês", views: 783, duration: "54:35" },
+      { rank: 22, id: "P5pS4QCUcU8", title: "VandexTv com Doutor Hanibal", views: 747, duration: "1:00:18" },
+      { rank: 23, id: "juWXL64g5Yo", title: "VandexTv com Scott e Mullem Project", views: 730, duration: "56:29" },
+      { rank: 24, id: "WZSmSu3mzyI", title: "Dicas em Plutão - BigBross - Umdabahia", views: 715, duration: "7:04" },
+      { rank: 25, id: "V-1RXaVEhSk", title: "VandexTv com Teenage Buzz", views: 709, duration: "56:49" },
+      { rank: 26, id: "4tjas7gZddw", title: "VandexTv com Bilic Roll", views: 705, duration: "1:18:05" },
+      { rank: 27, id: "8rcPwc-1pDk", title: "VandexTV Aderbal Duarte - Jazz em Plutão!", views: 705, duration: "1:24:57" },
+      { rank: 28, id: "smDHj8yibF4", title: "VandexTV com Vendedores", views: 651, duration: "58:54" },
+      { rank: 29, id: "bBHQBxGmU44", title: "VandexTv com Irmão Carlos e o Catado", views: 644, duration: "1:05:15" },
+      { rank: 30, id: "9A_NyusFw6s", title: "VandexTv com Lo Han", views: 633, duration: "1:04:39" },
+      { rank: 31, id: "oywkzTBPAfY", title: "VandexTV com Dezo e os Dementes", views: 628, duration: "38:06" },
+      { rank: 32, id: "y0ElgjGRID8", title: "VandexTv com Novelta", views: 597, duration: "1:09:17" },
+      { rank: 33, id: "3jHSI3aQ-3A", title: "VandexTv com Joe e a Gerência", views: 588, duration: "1:11:50" },
+      { rank: 34, id: "H6BOAiCQKoA", title: "VandexTv com Fora de Skuadro", views: 576, duration: "57:08" },
+      { rank: 35, id: "yt0U82wC1j4", title: "VandexTV com Diamba - A Boa ''Ao Vivo'' - 2011", views: 532, duration: "3:19" },
+      { rank: 36, id: "CsSDIXztehs", title: "VandexTv com Pancreas", views: 527, duration: "58:34" },
+      { rank: 37, id: "MLZAwxPO6WU", title: "VandexTv com Contrapartida", views: 517, duration: "59:34" },
+      { rank: 38, id: "cY-7veuULgI", title: "VandexTv com Not Names", views: 492, duration: "57:23" },
+      { rank: 39, id: "B6JhrzC3jL8", title: "VandexTV com Poesia Incendiaria", views: 465, duration: "1:12:02" },
+      { rank: 40, id: "Z4ROge8VRxc", title: "VandexTV com Tuzé de Abreu", views: 460, duration: "1:12:58" },
+      { rank: 41, id: "EuQX6g6qssU", title: "VandexTV com Jota Velloso e Skanibais", views: 448, duration: "1:00:14" },
+      { rank: 42, id: "p3d2uTsOidk", title: "VandexTV com Circo Litoral", views: 438, duration: "52:49" },
+      { rank: 43, id: "q1stM9T1Ugc", title: "VandexTV com Pirigulino Babilake", views: 430, duration: "1:39:44" },
+      { rank: 44, id: "oD9hVLP4lbU", title: "VandexTv com Retro_Visor", views: 384, duration: "58:58" },
+      { rank: 45, id: "rI_Y_2vTi0s", title: "Dicas em Plutão - Treblinka", views: 380, duration: "10:18" },
+      { rank: 46, id: "CJrkE9cBcjc", title: "VandexTv Com DSREL", views: 378, duration: "48:35" },
+      { rank: 47, id: "E0dG-ZdZ1TE", title: "VandexTV com Ronco", views: 362, duration: "1:04:03" },
+      { rank: 48, id: "QI4XQ9-1qpI", title: "Jazz em Plutão com Luis Fernando Neto - Domlu", views: 358, duration: "8:38" },
+      { rank: 49, id: "KNkUaXdIr90", title: "VandexTV com Callangazoo", views: 332, duration: "53:03" },
+      { rank: 50, id: "4KoIvh2wCQE", title: "VandexTv com Jack Doido", views: 328, duration: "1:00:09" },
+      { rank: 51, id: "82BNOtkduTM", title: "VandexTv com Ladrões Engravatados", views: 312, duration: "58:54" },
+      { rank: 52, id: "3oT8NduuSh8", title: "VandexTv com Andaluz", views: 307, duration: "1:03:10" },
+      { rank: 53, id: "PILqF2rn2C4", title: "VandexTV com Luiz Caldas 2010", views: 297, duration: "4:40" },
+      { rank: 54, id: "WTlnLmG0g5g", title: "PunkBossa Project - Mou Brasil Session", views: 292, duration: "0:36" },
+      { rank: 55, id: "jfAoJgWZFbg", title: "VandexTv com Laia Gaiatta", views: 280, duration: "1:12:19" },
+      { rank: 56, id: "1CnjiLJo6Yk", title: "Jazz em Plutão com Luis Fernando Neto - Aviso", views: 247, duration: "10:46" },
+      { rank: 57, id: "DDaw09kSN-0", title: "VandexTV com o sexteto Sotakes", views: 227, duration: "1:04:31" },
+      { rank: 58, id: "j9KW7SwuG44", title: "Jazz em Plutão com Tuzé de Abreu", views: 218, duration: "3:12" },
+      { rank: 59, id: "MGvUVzgnmdQ", title: "VandexTv com Búfalos Vermelhos e Oquestra de Elefantes", views: 209, duration: "58:04" },
+      { rank: 60, id: "UzEf4I1Jz20", title: "VandexTV com Banda Larga", views: 205, duration: "1:03:39" },
+      { rank: 61, id: "Y1yQmGXMgHo", title: "VandexTV com Vendo147", views: 203, duration: "1:00:34" },
+      { rank: 62, id: "trfvdJMDLxU", title: "Dicas em Plutão por Chico Castro - Ordep", views: 194, duration: "9:38" },
+      { rank: 63, id: "H1uiZy-eu6g", title: "Dicas em Plutão - Headhunter D.C", views: 170, duration: "11:40" },
+      { rank: 64, id: "wR3cNSNxjwk", title: "VandexTv com Exoesqueleto 2013", views: 163, duration: "1:08:14" },
+      { rank: 65, id: "WBs8D3RtNag", title: "VandexTV com Drama Urbano", views: 162, duration: "54:27" },
+      { rank: 66, id: "VSV9JjFhPV4", title: "VandeXTV com Luiz Caldas 2010 - Candida", views: 153, duration: "3:44" },
+      { rank: 67, id: "c41aRS0M7z0", title: "Punk BossaTrio no programa Jazz Em Plutão", views: 153, duration: "9:13" },
+      { rank: 68, id: "nQcACom9yzY", title: "VandexTv com Cajat", views: 145, duration: "59:41" },
+      { rank: 69, id: "x0CVLGiTtVU", title: "“Take 5“ Paul Desmond - Gabi Guedes feat. PunkBossa Trio - VandexTV", views: 131, duration: "7:20" },
+      { rank: 70, id: "NXyxhagUTec", title: "Dicas Em Plutão - Érika Martins", views: 122, duration: "5:02" },
+      { rank: 71, id: "fKNGwbCzfRc", title: "Jazz em Plutão com Wellington das Mercês", views: 115, duration: "3:51" },
+      { rank: 72, id: "DKVpGnVoJyc", title: "Dicas Em Plutão com Lazzo Matumbi", views: 115, duration: "4:17" },
+      { rank: 73, id: "cz2BHO184FE", title: "Dicas em Plutão - Álvaro Assmar", views: 111, duration: "8:06" },
+      { rank: 74, id: "WcJAdOwga8k", title: "PunkBossa Project Teaser SON MELO", views: 101, duration: "0:38" },
+      { rank: 75, id: "hzKmBiLzgA8", title: "Jazz em Plutão com Punk Bossa Trio - How Insensitive", views: 101, duration: "9:12" },
+      { rank: 76, id: "MKEgJX8THgQ", title: "\"Stormy Monday\" T-Bone Walker - Álvaro Assmar feat. Vandex", views: 85, duration: "6:50" },
+      { rank: 77, id: "HwnK3Akq4n4", title: "VandexTv com Thathi", views: 82, duration: "1:12:44" },
+      { rank: 78, id: "aj529DhwVio", title: "Aderbal Duarte Bossa Nova 1", views: 78, duration: "4:12" },
+      { rank: 79, id: "FIZj1-d0PDY", title: "Dicas em Plutão - Alex Pochat", views: 66, duration: "6:53" },
+      { rank: 80, id: "A2LNo5JX4eI", title: "Jazz em Plutão com Tuzé de Abreu - Modal", views: 66, duration: "3:21" },
+      { rank: 81, id: "_AQkHwJa02w", title: "Van Botti and the Hard Bossa Trio - New Album - Percussion Session", views: 54, duration: "3:13" },
+      { rank: 82, id: "qCzmJZS1FfE", title: "Teaser1 VXTV 2016", views: 50, duration: "0:23" },
+      { rank: 83, id: "R9ijnjAu8N4", title: "Dicas em Plutão - Os Jonsons", views: 45, duration: "6:57" },
+      { rank: 84, id: "BxcXyGkCI3M", title: "Dicas em Plutão - Clube de Patifes", views: 43, duration: "5:04" },
+      { rank: 85, id: "GPI0bdWrSbE", title: "Debates em Plutão", views: 43, duration: "0:22" },
+      { rank: 86, id: "1toIDedZWtk", title: "Dicas em Plutão - Neto Lobo", views: 36, duration: "5:33" },
+      { rank: 87, id: "vwTvmK-s-GE", title: "Dicas em Plutão - Pastel de Miólos", views: 34, duration: "6:55" },
+      { rank: 88, id: "jdEtIoLaYGo", title: "VandexTV Temporada 2015", views: 30, duration: "0:02" },
+      { rank: 89, id: "EdnqwiA1NOo", title: "Dicas em Plutão - Lazzo", views: 29, duration: "4:18" },
+      { rank: 90, id: "aLcA-JymD7s", title: "PunkBossa Project Teaser 1", views: 28, duration: "0:32" },
+      { rank: 91, id: "6fMvaP7YgWE", title: "JazzEmPlutão Creditos Wellington", views: 25, duration: "54:56" },
+      { rank: 92, id: "9Q6oYE4vtrI", title: "Jazz em Plutão com Sotakes", views: 24, duration: "3:32" },
+      { rank: 93, id: "xSNqZ21NLRQ", title: "Dicas em Plutão - Riachão", views: 3, duration: "4:00" }
+    ];
+
+    // Converte duração "H:MM:SS" ou "MM:SS" em segundos
+    function parseDurationToSeconds(dur) {
+      const parts = dur.split(':').map(Number);
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      return parts[0] || 0;
+    }
+
+    // Classifica cada vídeo em uma das categorias editoriais
+    function classifyVideo(video) {
+      const t = video.title.toLowerCase();
+      const secs = parseDurationToSeconds(video.duration);
+
+      if (t.includes('dicas em plutão') || t.includes('dicas em plutao')) return 'Dicas em Plutão';
+      if (t.includes('jazz em plutão') || t.includes('jazz em plutao') || t.includes('jazzemplutão')) return 'Jazz em Plutão';
+      if (t.includes('punkbossa') || t.includes('punk bossa') || t.includes('hard bossa') || t.includes('berlim puro')) return 'PunkBossa & Especiais';
+      if (secs >= 1800) return 'Sessões Completas';
+      return 'Clipes & Teasers';
+    }
+
+    const ENRICHED_VIDEOS = VIDEOS.map(v => ({
+      ...v,
+      seconds: parseDurationToSeconds(v.duration),
+      category: classifyVideo(v),
+      thumb: `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+      youtubeUrl: `https://www.youtube.com/watch?v=${v.id}`
+    }));
+
+    const state = {
+      currentVideo: ENRICHED_VIDEOS[0],
+      activeCategory: 'Todos',
+      searchQuery: '',
+      sortBy: 'views-desc',
+      viewMode: 'grid',
+      vuPaused: false
+    };
+
+    const CATEGORIES = [
+      { key: 'Todos', label: 'Todos', desc: 'Catálogo completo' },
+      { key: 'Sessões Completas', label: 'Sessões Completas', desc: 'Shows no estúdio' },
+      { key: 'Jazz em Plutão', label: 'Jazz em Plutão', desc: 'Música instrumental' },
+      { key: 'Dicas em Plutão', label: 'Dicas em Plutão', desc: 'Indicações & papos' },
+      { key: 'PunkBossa & Especiais', label: 'PunkBossa & Especiais', desc: 'Projetos & Berlim Puro' },
+      { key: 'Clipes & Teasers', label: 'Clipes & Teasers', desc: 'Faixas & chamadas' }
+    ];
+
+    function formatNumber(n) {
+      return n.toLocaleString('pt-BR');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // Carrega vídeo no Palco Principal
+    function loadVideoInHero(video, autoplay = true, shouldScroll = true) {
+      state.currentVideo = video;
+
+      const iframe = document.getElementById('mainPlayerIframe');
+      iframe.src = `https://www.youtube.com/embed/${video.id}?rel=0${autoplay ? '&autoplay=1' : ''}`;
+
+      document.getElementById('heroRankBadge').textContent = `#${video.rank}`;
+      document.getElementById('heroCategoryBadge').textContent = video.category;
+      document.getElementById('heroTitle').textContent = video.title;
+      document.getElementById('heroViews').textContent = formatNumber(video.views);
+      document.getElementById('heroDuration').textContent = video.duration;
+      document.getElementById('heroYoutubeLink').href = video.youtubeUrl;
+
+      document.getElementById('topBarNowPlaying').textContent = `#${video.rank} — ${video.title}`;
+      document.getElementById('topBarViews').textContent = `${formatNumber(video.views)} views`;
+
+      if (shouldScroll) {
+        document.getElementById('palco').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      renderVideos();
+    }
+
+    // Renderiza os filtros de programas
+    function renderProgramFilters() {
+      const container = document.getElementById('programFilters');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const count = cat.key === 'Todos'
+          ? ENRICHED_VIDEOS.length
+          : ENRICHED_VIDEOS.filter(v => v.category === cat.key).length;
+        const isActive = state.activeCategory === cat.key;
+
+        return `
+          <button
+            type="button"
+            data-category="${cat.key}"
+            class="program-filter-btn text-left p-4 rounded border transition cursor-pointer flex flex-col justify-between ${
+              isActive
+                ? 'bg-vandex-red text-white border-vandex-red shadow-lg'
+                : 'bg-vandex-bg text-white border-vandex-border hover:border-vandex-red'
+            }"
+          >
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider ${isActive ? 'text-white/90' : 'text-vandex-red'}">
+                ${count} ${count === 1 ? 'vídeo' : 'vídeos'}
+              </span>
+              <span class="w-2 h-2 rounded-full ${isActive ? 'bg-white' : 'bg-vandex-border'}"></span>
+            </div>
+            <div>
+              <div class="font-editorial text-sm sm:text-base font-bold uppercase leading-tight">${cat.label}</div>
+              <div class="text-[11px] mt-0.5 ${isActive ? 'text-white/80' : 'text-vandex-gray'}">${cat.desc}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.program-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeCategory = btn.getAttribute('data-category');
+          renderProgramFilters();
+          renderVideos();
+        });
+      });
+    }
+
+    // Retorna lista filtrada e ordenada
+    function getFilteredVideos() {
+      const q = state.searchQuery.trim().toLowerCase();
+
+      let list = ENRICHED_VIDEOS.filter(v => {
+        const matchesCat = state.activeCategory === 'Todos' || v.category === state.activeCategory;
+        const matchesSearch = !q || v.title.toLowerCase().includes(q) || v.category.toLowerCase().includes(q) || `#${v.rank}`.includes(q);
+        return matchesCat && matchesSearch;
+      });
+
+      switch (state.sortBy) {
+        case 'views-asc':
+          list.sort((a, b) => a.views - b.views);
+          break;
+        case 'alpha-asc':
+          list.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
+          break;
+        case 'duration-desc':
+          list.sort((a, b) => b.seconds - a.seconds);
+          break;
+        case 'views-desc':
+        default:
+          list.sort((a, b) => a.rank - b.rank);
+          break;
+      }
+
+      return list;
+    }
+
+    // Renderiza Grade ou Lista
+    function renderVideos() {
+      const container = document.getElementById('videosContainer');
+      const emptyState = document.getElementById('emptyState');
+      const list = getFilteredVideos();
+
+      document.getElementById('resultsCountBadge').textContent = `(${list.length})`;
+
+      if (list.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      if (state.viewMode === 'grid') {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            ${list.map(v => {
+              const isPlaying = state.currentVideo.id === v.id;
+              return `
+                <article class="group bg-vandex-surface border ${isPlaying ? 'border-vandex-red ring-1 ring-vandex-red' : 'border-vandex-border hover:border-neutral-500'} rounded-lg overflow-hidden flex flex-col justify-between transition">
+                  <div>
+                    <!-- Thumbnail YouTube -->
+                    <div data-play-id="${v.id}" class="play-trigger relative aspect-video bg-black overflow-hidden cursor-pointer">
+                      <img
+                        src="${v.thumb}"
+                        alt="${escapeHtml(v.title)}"
+                        loading="lazy"
+                        onerror="this.onerror=null;this.src='https://placehold.co/480x360/111111/E60000?text=Vandex.TV';"
+                        class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                      />
+                      <!-- Badge Ranking #N em vermelho #E60000 -->
+                      <span class="absolute top-2 left-2 bg-vandex-red text-white font-display font-extrabold text-xs px-2 py-0.5 rounded shadow">
+                        #${v.rank}
+                      </span>
+                      <!-- Badge Duração -->
+                      <span class="absolute bottom-2 right-2 bg-black/85 text-white font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded">
+                        ${v.duration}
+                      </span>
+                      <!-- Overlay Play -->
+                      <div class="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                        <span class="w-12 h-12 rounded-full bg-vandex-red text-white flex items-center justify-center shadow-lg">
+                          <svg class="w-6 h-6 ml-0.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                        </span>
+                      </div>
+                    </div>
+
+                    <!-- Conteúdo do Card -->
+                    <div class="p-4">
+                      <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-vandex-red">${v.category}</span>
+                        <span class="text-[11px] text-vandex-gray font-medium">${formatNumber(v.views)} views</span>
+                      </div>
+                      <h3 data-play-id="${v.id}" class="play-trigger font-editorial text-sm sm:text-base font-bold leading-snug text-white group-hover:text-vandex-red transition cursor-pointer line-clamp-2">
+                        ${escapeHtml(v.title)}
+                      </h3>
+                    </div>
+                  </div>
+
+                  <!-- Rodapé do Card -->
+                  <div class="px-4 pb-3.5 pt-2.5 border-t border-vandex-border flex items-center justify-between gap-2">
+                    <button type="button" data-play-id="${v.id}" class="play-trigger text-[11px] font-display uppercase font-extrabold tracking-wider ${isPlaying ? 'text-vandex-red' : 'text-neutral-200 hover:text-vandex-red'} transition cursor-pointer">
+                      ${isPlaying ? '● Em execução' : '▶ Assistir no palco'}
+                    </button>
+                    <a href="${v.youtubeUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-vandex-gray hover:text-white underline">
+                      YouTube
+                    </a>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        // Tabela Compacta estilo Playlist KEXP
+        container.innerHTML = `
+          <div class="overflow-x-auto border border-vandex-border rounded-lg">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-black text-vandex-gray font-display uppercase text-[11px] tracking-wider border-b border-vandex-border">
+                  <th class="py-3 px-4 w-14">#</th>
+                  <th class="py-3 px-4">Sessão / Artista</th>
+                  <th class="py-3 px-4 hidden md:table-cell">Programa</th>
+                  <th class="py-3 px-4 text-right">Views</th>
+                  <th class="py-3 px-4 text-right">Duração</th>
+                  <th class="py-3 px-4 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-vandex-border text-sm">
+                ${list.map(v => {
+                  const isPlaying = state.currentVideo.id === v.id;
+                  return `
+                    <tr class="${isPlaying ? 'bg-vandex-red/15' : 'bg-vandex-surface hover:bg-vandex-surfaceHover'} transition">
+                      <td class="py-3 px-4 font-display font-extrabold ${isPlaying ? 'text-vandex-red' : 'text-vandex-gray'}">#${v.rank}</td>
+                      <td class="py-3 px-4">
+                        <button type="button" data-play-id="${v.id}" class="play-trigger text-left font-semibold text-white hover:text-vandex-red transition cursor-pointer">
+                          ${escapeHtml(v.title)}
+                        </button>
+                      </td>
+                      <td class="py-3 px-4 hidden md:table-cell">
+                        <span class="text-[10px] font-bold uppercase tracking-wider bg-vandex-bg border border-vandex-border px-2 py-0.5 rounded text-neutral-300">
+                          ${v.category}
+                        </span>
+                      </td>
+                      <td class="py-3 px-4 text-right font-medium text-vandex-gray">${formatNumber(v.views)}</td>
+                      <td class="py-3 px-4 text-right font-mono text-xs text-neutral-300">${v.duration}</td>
+                      <td class="py-3 px-4 text-right whitespace-nowrap">
+                        <button type="button" data-play-id="${v.id}" class="play-trigger bg-vandex-red hover:bg-vandex-redHover text-white font-display uppercase text-[11px] font-extrabold px-2.5 py-1 rounded mr-1.5 cursor-pointer">
+                          ${isPlaying ? 'Tocando' : 'Play'}
+                        </button>
+                        <a href="${v.youtubeUrl}" target="_blank" rel="noopener noreferrer" class="text-xs text-vandex-gray hover:text-white underline">
+                          YT
+                        </a>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      container.querySelectorAll('.play-trigger').forEach(el => {
+        el.addEventListener('click', () => {
+          const id = el.getAttribute('data-play-id');
+          const found = ENRICHED_VIDEOS.find(v => v.id === id);
+          if (found) loadVideoInHero(found, true, true);
+        });
+      });
+    }
+
+    // Alterna pausa/retomada da animação do VU Meter
+    function toggleVuAnimation() {
+      state.vuPaused = !state.vuPaused;
+      document.body.classList.toggle('vu-paused', state.vuPaused);
+
+      document.querySelectorAll('.vu-toggle-icon').forEach(el => {
+        el.textContent = state.vuPaused ? '▶' : '❚❚';
+      });
+      document.getElementById('toggleVuLabel').textContent = state.vuPaused ? 'VU Pausado' : 'VU Ativo';
+      document.getElementById('toggleVuBtnMobile').textContent = state.vuPaused ? 'VU Off' : 'VU';
+    }
+
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', () => {
+      // Estatísticas dinâmicas no rodapé
+      const totalViews = ENRICHED_VIDEOS.reduce((acc, v) => acc + v.views, 0);
+      const totalSeconds = ENRICHED_VIDEOS.reduce((acc, v) => acc + v.seconds, 0);
+      const totalHours = Math.round(totalSeconds / 3600);
+
+      document.getElementById('statTotalVideos').textContent = ENRICHED_VIDEOS.length;
+      document.getElementById('statTotalViews').textContent = formatNumber(totalViews);
+      document.getElementById('statTotalHours').textContent = `${totalHours}h+`;
+
+      renderProgramFilters();
+      renderVideos();
+
+      // Botões da barra superior
+      document.getElementById('topBarGoPlayerBtn').addEventListener('click', () => {
+        document.getElementById('palco').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      const playRandom = () => {
+        const randomIndex = Math.floor(Math.random() * ENRICHED_VIDEOS.length);
+        loadVideoInHero(ENRICHED_VIDEOS[randomIndex], true, true);
+      };
+
+      document.getElementById('topBarRandomBtn').addEventListener('click', playRandom);
+      document.getElementById('randomSessionBtn').addEventListener('click', () => {
+        const randomIndex = Math.floor(Math.random() * ENRICHED_VIDEOS.length);
+        loadVideoInHero(ENRICHED_VIDEOS[randomIndex], true, false);
+      });
+
+      // Sessão Anterior e Próxima
+      document.getElementById('prevSessionBtn').addEventListener('click', () => {
+        const idx = ENRICHED_VIDEOS.findIndex(v => v.id === state.currentVideo.id);
+        const prev = ENRICHED_VIDEOS[(idx - 1 + ENRICHED_VIDEOS.length) % ENRICHED_VIDEOS.length];
+        loadVideoInHero(prev, true, false);
+      });
+
+      document.getElementById('nextSessionBtn').addEventListener('click', () => {
+        const idx = ENRICHED_VIDEOS.findIndex(v => v.id === state.currentVideo.id);
+        const next = ENRICHED_VIDEOS[(idx + 1) % ENRICHED_VIDEOS.length];
+        loadVideoInHero(next, true, false);
+      });
+
+      // Busca e Ordenação
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderVideos();
+      });
+
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        state.sortBy = e.target.value;
+        renderVideos();
+      });
+
+      // Alternador Grade / Lista
+      const viewGridBtn = document.getElementById('viewGridBtn');
+      const viewListBtn = document.getElementById('viewListBtn');
+
+      viewGridBtn.addEventListener('click', () => {
+        state.viewMode = 'grid';
+        viewGridBtn.classList.add('bg-vandex-red', 'text-white');
+        viewGridBtn.classList.remove('text-vandex-gray');
+        viewListBtn.classList.remove('bg-vandex-red', 'text-white');
+        viewListBtn.classList.add('text-vandex-gray');
+        renderVideos();
+      });
+
+      viewListBtn.addEventListener('click', () => {
+        state.viewMode = 'list';
+        viewListBtn.classList.add('bg-vandex-red', 'text-white');
+        viewListBtn.classList.remove('text-vandex-gray');
+        viewGridBtn.classList.remove('bg-vandex-red', 'text-white');
+        viewGridBtn.classList.add('text-vandex-gray');
+        renderVideos();
+      });
+
+      // Resetar filtros
+      document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+        state.activeCategory = 'Todos';
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderProgramFilters();
+        renderVideos();
+      });
+      // Controle VU Meter (barra fixa, desktop e mobile)
+      document.getElementById('topBarToggleVuBtn').addEventListener('click', toggleVuAnimation);
+      document.getElementById('toggleVuBtn').addEventListener('click', toggleVuAnimation);
+      document.getElementById('toggleVuBtnMobile').addEventListener('click', toggleVuAnimation);
+
+      // Menu Mobile
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+      mobileMenu.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
+    });
+  </script>
+</body>
+</html>
